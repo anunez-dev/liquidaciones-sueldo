@@ -1,0 +1,16 @@
+[project]
+name = "liquidaciones-sueldo"
+version = "0.1.0"
+description = "Automatización de liquidaciones de sueldo, incluyendo cálculo de impuestos y generación de reportes."
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.29.0",
+    "litestar[standard]>=2.25.0",
+    "pydantic>=2.14.4",
+]
+
+[tool.uv]
+package = false
+
+[tool.litestar]
+app = "app.main:app"

@@ -1,0 +1,1 @@
+URL_API_GAEL = "https://api.gael.cloud/general/public"
