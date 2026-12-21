@@ -3,10 +3,115 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Calcula una liquidación de sueldo con los indicadores Previred del mes y descárgala en PDF." />
     <title>Liquidación de sueldo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <header class="portada">
+      <h1>Liquidación de sueldo</h1>
+      <p>Ingresa los datos del mes y obtén el cálculo con los indicadores Previred vigentes. La liquidación se descarga en PDF, lista para firmar.</p>
+      <button type="button" id="ejemplo" class="enlace">Usar datos de ejemplo</button>
+    </header>
+
+    <main class="disposicion">
+      <form id="liquidacion">
+        <fieldset>
+          <legend>Período y empresa <small>Se usan la UF, la UTM y las tasas Previred de este mes.</small></legend>
+          <div class="campos">
+            <label>Mes <input name="periodo" type="month" pattern="\d{4}-\d{2}" placeholder="AAAA-MM" required /></label>
+            <label>Empresa <input name="empresa_nombre" maxlength="100" autocomplete="organization" required /></label>
+            <label>RUT empresa <input name="empresa_rut" maxlength="12" pattern="\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]" placeholder="76.123.456-7" required /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Trabajador</legend>
+          <div class="campos">
+            <label class="ancho" hidden>Cargar trabajador guardado <select id="guardados"></select></label>
+            <label>Nombre <input name="trabajador_nombre" maxlength="100" required /></label>
+            <label>RUT <input name="trabajador_rut" maxlength="12" pattern="\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]" placeholder="12.345.678-9" required /></label>
+            <label>Cargo <input name="cargo" maxlength="100" required /></label>
+            <label>Fecha de ingreso <input name="fecha_ingreso" type="date" required /></label>
+            <label>Contrato
+              <select name="contrato">
+                <option value="INDEFINIDO">Indefinido</option>
+                <option value="PLAZO_FIJO">Plazo fijo</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Remuneración <small>Montos mensuales en pesos.</small></legend>
+          <div class="campos">
+            <label>Sueldo base <input name="sueldo_base" type="number" min="1" inputmode="numeric" required /></label>
+            <label>Días trabajados <input name="dias_trabajados" type="number" min="1" max="30" value="30" required /></label>
+            <label>Jornada semanal (horas) <input name="jornada_semanal" type="number" min="1" max="45" value="42" required /></label>
+            <label>Horas extra <input name="horas_extra" type="number" min="0" step="0.5" value="0" required /></label>
+            <label>Otros imponibles <input name="otros_imponibles" type="number" min="0" value="0" required /></label>
+            <label>Colación <input name="colacion" type="number" min="0" value="0" required /></label>
+            <label>Movilización <input name="movilizacion" type="number" min="0" value="0" required /></label>
+            <label>Asignación familiar <input name="asignacion_familiar" type="number" min="0" value="0" required /></label>
+            <label class="casilla ancho"><input name="gratificacion_legal" type="checkbox" checked /> Pagar gratificación legal (25%, con tope de 4,75 ingresos mínimos al año)</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Previsión y descuentos <small>Isapre descuenta el mayor valor entre el plan y el 7%.</small></legend>
+          <div class="campos">
+            <label>AFP
+              <select name="afp">
+                <option value="CAPITAL">Capital</option>
+                <option value="CUPRUM">Cuprum</option>
+                <option value="HABITAT">Habitat</option>
+                <option value="MODELO">Modelo</option>
+                <option value="PLANVITAL">PlanVital</option>
+                <option value="PROVIDA">ProVida</option>
+                <option value="UNO">Uno</option>
+              </select>
+            </label>
+            <label>Salud
+              <select name="salud">
+                <option value="FONASA">Fonasa</option>
+                <option value="ISAPRE">Isapre</option>
+              </select>
+            </label>
+            <label hidden>Plan Isapre (UF) <input name="plan_isapre_uf" type="number" min="0.001" step="0.001" required disabled /></label>
+            <label>Otros descuentos <input name="otros_descuentos" type="number" min="0" value="0" required /></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <aside class="lateral">
+        <article class="hoja" aria-labelledby="hoja-titulo">
+          <header>
+            <div class="periodo">
+              <h2 id="hoja-titulo">Liquidación de sueldo</h2>
+              <span id="hoja-mes"></span>
+            </div>
+            <strong id="hoja-empresa">Tu empresa</strong>
+            <span id="hoja-trabajador">Nombre del trabajador</span>
+          </header>
+          <p id="vacio">Completa el formulario y presiona Calcular para ver los haberes y descuentos.</p>
+          <div id="resultado" aria-live="polite" hidden>
+            <h3>Haberes</h3>
+            <dl id="haberes"></dl>
+            <h3>Descuentos</h3>
+            <dl id="descuentos"></dl>
+          </div>
+          <p class="liquido">Líquido a pagar <output id="liquido">$ —</output></p>
+        </article>
+        <p id="mensaje" role="alert"></p>
+        <div class="acciones">
+          <button form="liquidacion" value="calcular" class="secundario">Calcular</button>
+          <button form="liquidacion" value="pdf">Descargar PDF</button>
+        </div>
+      </aside>
+    </main>
   </body>
 </html>

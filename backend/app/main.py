@@ -1,10 +1,11 @@
 from pathlib import Path
 
 from litestar import Litestar
+from litestar.datastructures import CacheControlHeader
 from litestar.di import Provide
+from litestar.static_files import create_static_files_router
 
-from app.config import RUTA_DB
-from app.controllers.default_controller import DefaultController
+from app.config import RUTA_DB, RUTA_FRONTEND
 from app.shared.database import Database
 from app.modules.empresas.controller import EmpresasController
 from app.modules.empresas.repository import EmpresasRepository
@@ -27,11 +28,17 @@ def create_app(ruta_db: Path = RUTA_DB) -> Litestar:
 
     return Litestar(
         route_handlers=[
-            DefaultController,
             IndicadoresController,
             LiquidacionesController,
             EmpresasController,
             TrabajadoresController,
+            create_static_files_router(
+                path="/",
+                directories=[RUTA_FRONTEND],
+                html_mode=True,
+                # El navegador revalida en cada visita para no mostrar estilos o scripts viejos.
+                cache_control=CacheControlHeader(no_cache=True),
+            ),
         ],
         dependencies={
             "indicadores_service": Provide(lambda: indicadores_service, sync_to_thread=False),

@@ -103,3 +103,18 @@ def test_descuentos_excesivos_no_guardan(cliente, datos):
     respuesta = cliente.post("/liquidaciones/pdf", json=datos | {"otros_descuentos": 9_000_000})
     assert respuesta.status_code == 400
     assert cliente.get("/trabajadores").json() == []
+
+
+def test_inicio_sirve_el_generador(cliente):
+    respuesta = cliente.get("/")
+    assert respuesta.status_code == 200
+    assert '<form id="liquidacion">' in respuesta.text
+    assert cliente.get("/app.js").status_code == 200
+
+
+def test_calcular_devuelve_el_detalle_sin_guardar(cliente, datos):
+    respuesta = cliente.post("/liquidaciones/calcular", json=datos)
+    assert respuesta.status_code == 200
+    liquidacion = respuesta.json()
+    assert liquidacion["liquido"] == liquidacion["total_haberes"] - liquidacion["total_descuentos"]
+    assert cliente.get("/trabajadores").json() == []

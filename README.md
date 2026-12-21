@@ -2,29 +2,21 @@
 
 > **Estado:** Este proyecto aún se encuentra en desarrollo.
 
-## Backend Litestar
+Genera liquidaciones de sueldo chilenas: calcula AFP, salud, seguro de cesantía e impuesto único con los
+indicadores Previred del mes, muestra el detalle y descarga la liquidación en PDF.
 
-Desde la raíz del proyecto, instalar las dependencias y ejecuta el servidor:
+- **Backend:** Python 3.14, Litestar y SQLite. Los indicadores se obtienen de la API Gael: los de un mes cerrado
+  se solicitan una sola vez y los del mes en curso, como máximo una vez al día.
+- **Frontend:** HTML, CSS y JavaScript sin dependencias, servido por el mismo backend.
 
-```bash
-cd backend
-uv sync
-uv run litestar run --reload
-```
+## Uso
 
-Los datos se guardan en SQLite (`backend/liquidaciones.db`, se crea al iniciar). Los indicadores de un mes cerrado
-se solicitan a la API Gael una sola vez; los del mes en curso, como máximo una vez al día.
-
-Para ejecutar los tests: `uv run pytest`.
-
-## Frontend React
-
-Requiere Node.js y el backend en ejecución. Desde la raíz del proyecto:
+Requiere [uv](https://docs.astral.sh/uv/). Desde la raíz del proyecto:
 
 ```bash
-cd frontend
-npm install
-npm run dev
+make setup   # instala las dependencias
+make dev     # inicia la aplicación en http://localhost:8000
+make test    # ejecuta los tests
 ```
 
-La aplicación queda disponible en http://localhost:5173.
+Los datos se guardan en `backend/liquidaciones.db`, que se crea al iniciar.
