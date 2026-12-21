@@ -1,5 +1,4 @@
 from litestar import Controller, get
-from app.constants import URL_API_GAEL
 
 class DefaultController(Controller):
     """Default controller para la aplicación."""

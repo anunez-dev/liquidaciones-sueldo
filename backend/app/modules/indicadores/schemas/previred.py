@@ -1,9 +1,9 @@
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.types import CLDecimal
+from app.modules.indicadores.schemas.types import CLDecimal
 
-class PreviredModel(BaseModel):
+class PreviredSchema(BaseModel):
     model_config = ConfigDict(
         extra='ignore',
         populate_by_name=True
@@ -85,7 +85,9 @@ class PreviredModel(BaseModel):
             "MODELO": self.afp_modelo_tasa,
             "UNO": self.afp_uno_tasa
         }
-        return mapping.get(nombre, 0.0)
+        if nombre not in mapping:
+            raise ValueError(f"AFP desconocida: {nombre_afp!r}")
+        return mapping[nombre]
     
     def get_uf(self) -> float:
         """Retorna el valor actual de la UF."""

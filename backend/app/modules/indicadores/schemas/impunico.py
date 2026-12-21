@@ -1,8 +1,8 @@
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.types import CLDecimal
+from app.modules.indicadores.schemas.types import CLDecimal
 
-class ImpunicoModel(BaseModel):
+class ImpunicoSchema(BaseModel):
     model_config = ConfigDict(extra='ignore')
 
     periodo: str = Field(alias="PeriodoNombre")

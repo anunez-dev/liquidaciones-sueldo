@@ -9,3 +9,9 @@ wheels/
 # Virtual environments
 .venv
 backend/.venv
+
+# Frontend
+node_modules/
+
+# Base de datos local
+*.db
